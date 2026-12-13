@@ -1,5 +1,6 @@
 package org.skypro.skyshop.service;
 
+import org.skypro.skyshop.exception.NoSuchProductException;
 import org.skypro.skyshop.model.basket.BasketItem;
 import org.skypro.skyshop.model.basket.ProductBasket;
 import org.skypro.skyshop.model.basket.UserBasket;
@@ -22,8 +23,9 @@ public class BasketService {
     }
 
     public void addProduct(UUID id) {
+        // вместо IllegalArgumentException — наше новое исключение
         Product product = storageService.getProductById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Продукт с id " + id + " не найден"));
+                .orElseThrow(() -> new NoSuchProductException(id));
         productBasket.add(product.getId());
     }
 
@@ -32,6 +34,8 @@ public class BasketService {
 
         List<BasketItem> items = basketProducts.entrySet().stream()
                 .map(entry -> storageService.getProductById(entry.getKey())
+                        // если товар удалён из каталога — просто пропускаем его в корзине,
+                        // чтобы открытие /basket не падало с 404
                         .map(product -> new BasketItem(product, entry.getValue()))
                         .orElse(null))
                 .filter(item -> item != null)
