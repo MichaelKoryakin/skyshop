@@ -9,8 +9,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class StorageService {
@@ -40,10 +40,13 @@ public class StorageService {
     public Map<UUID, Product> getProducts() {
         return products;
     }
-    public Optional<Product> getProductById(UUID id) {
-        return Optional.ofNullable(products.get(id));
-    }
+
     public Map<UUID, Article> getArticles() {
         return articles;
+    }
+
+    // 👇 ВОТ ОН, добавленный метод
+    public Optional<Product> getProductById(UUID id) {
+        return Optional.ofNullable(products.get(id));
     }
 }
